@@ -662,24 +662,50 @@
             const drawer = document.getElementById('playlist-drawer');
             drawer.classList.toggle('show');
             
-            // Populate playlist items dynamically if available
+            // If drawer is opening and player is ready
             if(drawer.classList.contains('show') && player && player.getPlaylist) {
                 const playlistIds = player.getPlaylist();
                 const queueList = document.getElementById('queueList');
-                queueList.innerHTML = "";
+                
+                // Prevent re-fetching the titles every single time you open the drawer
+                if(queueList.getAttribute('data-loaded') === 'true') return;
+                
+                queueList.innerHTML = "<li style='opacity: 0.5;'>Fetching song titles...</li>";
+                queueList.setAttribute('data-loaded', 'true');
                 
                 if(playlistIds && playlistIds.length > 0) {
-                    playlistIds.forEach((id, index) => {
+                    queueList.innerHTML = ""; // Clear the loading text
+                    
+                    // Loop through all IDs in the playlist
+                    for (let i = 0; i < playlistIds.length; i++) {
+                        const id = playlistIds[i];
+                        
+                        // Create the list item with a placeholder text
                         let li = document.createElement('li');
-                        li.innerText = `Track #${index + 1} (Click to Play)`;
+                        li.id = `queue-item-${i}`;
+                        li.innerText = `${i + 1}. Loading title...`;
                         li.onclick = () => {
-                            player.playVideoAt(index);
-                            toggleQueue();
+                            player.playVideoAt(i);
+                            toggleQueue(); // Close drawer after clicking
                         };
                         queueList.appendChild(li);
-                    });
+                        
+                        // Use a public proxy (Noembed) to fetch the title of the YouTube video safely
+                        fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${id}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                if(data.title) {
+                                    document.getElementById(`queue-item-${i}`).innerText = `${i + 1}. ${data.title}`;
+                                } else {
+                                    document.getElementById(`queue-item-${i}`).innerText = `${i + 1}. Unknown Track`;
+                                }
+                            })
+                            .catch(err => {
+                                document.getElementById(`queue-item-${i}`).innerText = `${i + 1}. Track ${id}`;
+                            });
+                    }
                 } else {
-                    queueList.innerHTML = "<li>Active Playlist Queue Loaded</li>";
+                    queueList.innerHTML = "<li>Playlist empty or still loading...</li>";
                 }
             }
         }
