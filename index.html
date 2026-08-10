@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>सफरनामा - Bus Driver Playlist</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Mukta:wght@400;700;800&family=Poppins:wght@300;400;500;600&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            height: 100%;
+            font-family: 'Poppins', sans-serif;
+            color: white;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #1a2a40 0%, #0d1520 100%);
+            position: relative; 
+            z-index: 1; 
+        }
+
+        /* --- DYNAMIC BACKGROUND STYLES --- */
+        #bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-image: url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=2500&auto=format&fit=crop');
+            z-index: -2; 
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        #bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.8) 100%);
+            z-index: -1;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            font-size: 14px;
+            font-weight: 500;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0.9;
+        }
+
+        .dot {
+            height: 10px;
+            width: 10px;
+            background-color: #2ecc71;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px #2ecc71;
+        }
+
+        /* Main Title */
+        .main-title {
+            text-align: center;
+            font-family: 'Mukta', sans-serif;
+            font-size: 110px;
+            font-weight: 800;
+            margin-top: 60px;
+            text-shadow: 3px 5px 15px rgba(0,0,0,0.6);
+            letter-spacing: 3px;
+        }
+
+        /* Horn Button Container */
+        .horn-container {
+            position: absolute;
+            left: 40px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .horn-btn {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .horn-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+
+        .horn-btn:active {
+            transform: scale(0.95);
+        }
+
+        .horn-icon {
+            font-size: 22px;
+        }
+
+        .horn-text {
+            text-align: left;
+        }
+
+        .horn-text .hindi {
+            display: block;
+            font-family: 'Mukta', sans-serif;
+            font-weight: 700;
+            font-size: 17px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .horn-text .english {
+            display: block;
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        /* Bottom Section (Quote & Player) */
+        .bottom-section {
+            position: absolute;
+            bottom: 40px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .quote {
+            font-family: 'Mukta', sans-serif;
+            font-size: 20px;
+            font-weight: 500;
+            opacity: 0.9;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+            margin-bottom: -5px; /* Pulls it slightly closer to the new thin player */
+        }
+
+        /* --- SLEEK & THIN PLAYER REDESIGN --- */
+        .player {
+            background: rgba(20, 20, 20, 0.65); /* Slightly darker for a classic glass look */
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 25px; /* Reduced padding for a thinner bar */
+            border-radius: 50px; /* Kept fully rounded */
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            width: 700px;
+            max-width: 90%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .album-art {
+            width: 42px; /* Smaller art */
+            height: 42px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .song-info {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            justify-content: center;
+        }
+
+        .song-title {
+            font-weight: 500; 
+            font-size: 14px; /* Sleeker font size */
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.2;
+        }
+
+        .artist-name {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-bottom: 2px; /* Tighter spacing */
+            line-height: 1.2;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 10px; /* Smaller time font */
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 3px; /* Thinner track */
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 5px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 10px; /* Smaller thumb */
+            height: 10px;
+            border-radius: 50%;
+            background: white;
+            cursor: pointer;
+            box-shadow: 0 0 4px rgba(0,0,0,0.4);
+            transition: 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.3);
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 12px; /* Tighter spacing between buttons */
+        }
+
+        .control-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 15px; /* Smaller icons */
+            cursor: pointer;
+            opacity: 0.7;
+            transition: 0.2s;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .control-btn:hover {
+            opacity: 1;
+            transform: scale(1.15);
+        }
+
+        .play-btn {
+            background: white;
+            color: #111; /* Sleek dark icon to contrast the white button */
+            height: 36px; /* Smaller, sharper play button */
+            width: 36px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px; /* Smaller play icon */
+            padding-left: 3px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            text-shadow: none;
+            opacity: 1; /* Always solid */
+        }
+        
+        .play-btn:hover {
+            background: #f1f1f1;
+            transform: scale(1.05);
+        }
+
+        /* Hidden YouTube Player */
+        .youtube-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 250px;
+            height: 250px;
+            opacity: 0.01;
+            z-index: -100;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dynamic Background Elements -->
+    <div id="bg-layer"></div>
+    <div id="bg-overlay"></div>
+
+    <!-- Hidden YouTube Player Container -->
+    <div class="youtube-container">
+        <div id="ytplayer"></div>
+    </div>
+
+    <!-- Top Status Bar -->
+    <div class="top-bar">
+        <div class="time" id="clock">10:18 am</div>
+        <div class="status">
+            <span class="dot"></span> 258 on the highway 
+            <span style="opacity: 0.5; margin-left:10px; font-size:11px;">(Press F to Fullscreen)</span>
+        </div>
+        <div class="settings">⚙️ Settings</div>
+    </div>
+
+    <!-- Main Typography -->
+    <h1 class="main-title">सफरनामा</h1>
+
+    <!-- Horn Button -->
+    <div class="horn-container">
+        <button class="horn-btn" onclick="playRandomHorn()">
+            <div class="horn-icon">🔊</div>
+            <div class="horn-text">
+                <span class="hindi">हॉर्न ओके प्लीज</span>
+                <span class="english">Horn ok pleaseeee</span>
+            </div>
+        </button>
+    </div>
+
+    <!-- Bottom Player Section -->
+    <div class="bottom-section">
+        <div class="quote">सावधानी हटी, सब्जी-पूड़ी बंटी।</div>
+        
+        <div class="player">
+            <img src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=100&q=80" alt="Album Art" class="album-art" id="cover">
+            
+            <div class="song-info">
+                <div class="song-title" id="title">Loading Player...</div>
+                <div class="artist-name" id="artist">YouTube Audio</div>
+                <div class="progress-container">
+                    <span id="currTime">0:00</span>
+                    <input type="range" id="progress" value="0" min="0" max="100">
+                    <span id="totalTime">0:00</span>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="control-btn" onclick="toggleShuffle()" title="Shuffle">⤨</button>
+                <button class="control-btn" onclick="prevSong()" title="Previous">⏮</button>
+                <button class="control-btn play-btn" onclick="togglePlay()" id="playBtn" title="Play/Pause">▶</button>
+                <button class="control-btn" onclick="nextSong()" title="Next">⏭</button>
+                <button class="control-btn" title="Queue">≡</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. CLOCK LOGIC ---
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+            let ampm = hours >= 12 ? 'pm' : 'am';
+            hours = hours % 12;
+            hours = hours ? hours : 12; 
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            document.getElementById('clock').innerText = hours + ':' + minutes + ' ' + ampm;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // --- 2. HORN LOGIC ---
+        const horns = [
+            'https://actions.google.com/sounds/v1/alarms/car_horn.ogg',
+            'https://actions.google.com/sounds/v1/alarms/bugle_tune.ogg',
+            'https://actions.google.com/sounds/v1/alarms/air_horn.ogg'
+        ];
+        const hornAudio = new Audio();
+        function playRandomHorn() {
+            const randomIndex = Math.floor(Math.random() * horns.length);
+            hornAudio.src = horns[randomIndex];
+            hornAudio.play();
+        }
+
+        // --- 3. DYNAMIC BACKGROUND LOGIC ---
+        const busBackgrounds = [
+            'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?q=80&w=2500&auto=format&fit=crop', 
+            'https://images.unsplash.com/photo-1570125909232-eb263c188f7e?q=80&w=2500&auto=format&fit=crop'
+        ];
+        
+        let currentBgIndex = 0;
+        const bgLayer = document.getElementById('bg-layer');
+
+        function changeBackground() {
+            currentBgIndex = (currentBgIndex + 1) % busBackgrounds.length;
+            const nextImage = busBackgrounds[currentBgIndex];
+            
+            bgLayer.style.opacity = 0;
+            
+            setTimeout(() => {
+                bgLayer.style.backgroundImage = `url('${nextImage}')`;
+                bgLayer.style.opacity = 1;
+            }, 1500); 
+        }
+
+        setInterval(changeBackground, 15000);
+
+        // --- 4. FULLSCREEN LOGIC (PRESS F) ---
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName.toLowerCase() === 'input') return;
+
+            if (e.key.toLowerCase() === 'f') {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(err => {
+                        console.log(`Error attempting to enable full-screen mode: ${err.message}`);
+                    });
+                } else {
+                    document.exitFullscreen();
+                }
+            }
+        });
+
+        // --- 5. YOUTUBE PLAYLIST LOGIC ---
+        const YOUTUBE_PLAYLIST_ID = 'PLeatb7hupNV_AWUl_7ttbsKeCQh8tF5N4'; 
+        let player;
+        let isPlaying = false;
+        let progressInterval;
+
+        const titleEl = document.getElementById('title');
+        const coverEl = document.getElementById('cover');
+        const playBtn = document.getElementById('playBtn');
+        const progressEl = document.getElementById('progress');
+        const currTimeEl = document.getElementById('currTime');
+        const totalTimeEl = document.getElementById('totalTime');
+
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        window.onYouTubeIframeAPIReady = function() {
+            player = new YT.Player('ytplayer', {
+                height: '250', 
+                width: '250',
+                playerVars: {
+                    listType: 'playlist',
+                    list: YOUTUBE_PLAYLIST_ID,
+                    controls: 0,
+                    disablekb: 1,
+                    playsinline: 1, 
+                    origin: window.location.origin 
+                },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange,
+                    'onError': onPlayerError 
+                }
+            });
+        };
+
+        function onPlayerReady(event) {
+            titleEl.innerText = "Ready to Drive! Press Play";
+            progressInterval = setInterval(updateProgressBar, 1000);
+        }
+
+        function onPlayerError(event) {
+            titleEl.innerText = "Copyright Blocked. Skipping...";
+            setTimeout(() => {
+                if(player) player.nextVideo();
+            }, 2000);
+        }
+
+        function onPlayerStateChange(event) {
+            if (event.data == YT.PlayerState.PLAYING) {
+                isPlaying = true;
+                playBtn.innerHTML = '⏸';
+                playBtn.style.paddingLeft = '0px';
+                
+                const videoData = player.getVideoData();
+                if(videoData && videoData.title) {
+                    titleEl.innerText = videoData.title;
+                    coverEl.src = `https://img.youtube.com/vi/${videoData.video_id}/hqdefault.jpg`;
+                }
+            } 
+            else if (event.data == YT.PlayerState.PAUSED || event.data == YT.PlayerState.ENDED) {
+                isPlaying = false;
+                playBtn.innerHTML = '▶';
+                playBtn.style.paddingLeft = '4px';
+            }
+        }
+
+        function togglePlay() {
+            if(!player || !player.getPlayerState) return;
+            
+            const state = player.getPlayerState();
+            if (state == YT.PlayerState.PLAYING) {
+                player.pauseVideo();
+            } else {
+                player.playVideo();
+                titleEl.innerText = "Loading Audio...";
+            }
+        }
+
+        function nextSong() {
+            if(player) player.nextVideo();
+            titleEl.innerText = "Loading Audio...";
+        }
+
+        function prevSong() {
+            if(player) player.previousVideo();
+            titleEl.innerText = "Loading Audio...";
+        }
+
+        function toggleShuffle() {
+            if(player) player.setShuffle(true);
+            titleEl.innerText = "Playlist Shuffled!";
+            setTimeout(() => {
+                if(player.getVideoData()) titleEl.innerText = player.getVideoData().title;
+            }, 2000);
+        }
+
+        function formatTime(seconds) {
+            if(isNaN(seconds)) return "0:00";
+            const min = Math.floor(seconds / 60);
+            const sec = Math.floor(seconds % 60);
+            return `${min}:${sec < 10 ? '0' : ''}${sec}`;
+        }
+
+        function updateProgressBar() {
+            if (player && isPlaying && player.getCurrentTime) {
+                const currentTime = player.getCurrentTime();
+                const duration = player.getDuration();
+                
+                if (duration > 0) {
+                    progressEl.value = (currentTime / duration) * 100;
+                    currTimeEl.innerText = formatTime(currentTime);
+                    totalTimeEl.innerText = formatTime(duration);
+                }
+            }
+        }
+
+        progressEl.addEventListener('input', () => {
+            if (player && player.getDuration) {
+                const duration = player.getDuration();
+                const seekTime = (progressEl.value / 100) * duration;
+                player.seekTo(seekTime, true);
+                currTimeEl.innerText = formatTime(seekTime);
+            }
+        });
+    </script>
+</body>
+</html>
